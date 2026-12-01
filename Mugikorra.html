@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1b4f8a" id="themeColorMeta">
+    <title>GrAL - Gradu Amaierako Lana</title>
+    <script>
+        /* Gordetako gaia orria margotu baino lehen aplikatu (keinurik ez egoteko) */
+        (function () {
+            var theme = 'light';
+            try { theme = localStorage.getItem('gral-theme') === 'dark' ? 'dark' : 'light'; } catch (e) {}
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+    <style>
+        :root {
+            color-scheme: light;
+
+            /* Oinarrizko koloreak */
+            --primary: #1b4f8a;
+            --primary-dark: #123760;
+            --primary-light: #e9f1fa;
+            --accent: #e8a317;
+            --text: #1f2937;
+            --muted: #5b6676;
+            --border: #d8e0ea;
+            --bg: #f5f8fc;
+            --surface: #ffffff;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(18, 55, 96, 0.08);
+
+            /* Gainazal "betetuak" (botoiak, avatarrak...) */
+            --solid: #1b4f8a;
+            --solid-dark: #123760;
+            --on-solid: #ffffff;
+
+            /* Goiburua */
+            --topbar-bg: #1b4f8a;
+            --topbar-text: #ffffff;
+            --topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+            --menu-btn-border: rgba(255, 255, 255, 0.7);
+
+            /* Alboko menua */
+            --menu-bg: #123760;
+            --menu-text: #ffffff;
+            --menu-hover: rgba(255, 255, 255, 0.1);
+            --menu-shadow: 4px 0 18px rgba(0, 0, 0, 0.2);
+            --overlay: rgba(10, 20, 35, 0.45);
+
+            /* Hasierako bannerra */
+            --hero-from: #1b4f8a;
+            --hero-to: #123760;
+            --hero-text: #ffffff;
+            --hero-p: #e3ecf6;
+
+            /* Botoi horia */
+            --btn-text: #2b2000;
+
+            /* Oina */
+            --footer-bg: #123760;
+            --footer-text: #d6e2f0;
+            --footer-strong: #ffffff;
+            --footer-border: rgba(255, 255, 255, 0.35);
+
+            /* Irudi eta iframe-en iragazkia (argian ez da ezer aldatzen) */
+            --media-filter: none;
+        }
+
+        /* ---------- ILUN-MODUA ---------- */
+        :root[data-theme="dark"] {
+            color-scheme: dark;
+
+            --primary: #7db5f0;
+            --primary-dark: #d4e6fb;
+            --primary-light: #1b2a3f;
+            --accent: #f0b43a;
+            --text: #e6edf5;
+            --muted: #9aa9bc;
+            --border: #2c3a4e;
+            --bg: #0d131b;
+            --surface: #161f2c;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+
+            --solid: #2f6db5;
+            --solid-dark: #265a98;
+            --on-solid: #ffffff;
+
+            --topbar-bg: #111a26;
+            --topbar-text: #f1f6fc;
+            --topbar-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+            --menu-btn-border: rgba(241, 246, 252, 0.6);
+
+            --menu-bg: #0a1018;
+            --menu-text: #e6edf5;
+            --menu-hover: rgba(255, 255, 255, 0.09);
+            --menu-shadow: 4px 0 18px rgba(0, 0, 0, 0.6);
+            --overlay: rgba(0, 0, 0, 0.65);
+
+            --hero-from: #21406a;
+            --hero-to: #12243b;
+            --hero-text: #f1f6fc;
+            --hero-p: #c3d3e6;
+
+            --btn-text: #2b2000;
+
+            --footer-bg: #0a1018;
+            --footer-text: #9fb2c8;
+            --footer-strong: #e6edf5;
+            --footer-border: rgba(159, 178, 200, 0.35);
+
+            --media-filter: invert(0.92) hue-rotate(180deg);
+        }
+
+        /* Gaia aldatzean trantsizio leuna (JS-k une batez gaitzen du) */
+        html.theme-transition *,
+        html.theme-transition *::before,
+        html.theme-transition *::after {
+            transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Roboto, Arial, Helvetica, sans-serif;
+            line-height: 1.65;
+            color: var(--text);
+            background: var(--bg);
+        }
+
+        a { color: var(--primary); }
+        a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+        /* ---------- Goiburua eta alboko menua ---------- */
+        .topbar {
+            background: var(--topbar-bg);
+            color: var(--topbar-text);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--topbar-shadow);
+        }
+        .topbar-inner {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 1.2rem;
+            min-height: 66px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--topbar-text);
+            text-decoration: none;
+        }
+        .brand span { color: var(--accent); }
+
+        .menu-btn {
+            display: inline-flex;
+            flex-direction: column;
+            justify-content: center;
+            background: transparent;
+            border: 2px solid var(--menu-btn-border);
+            border-radius: 8px;
+            padding: 0.5rem 0.55rem;
+            cursor: pointer;
+            z-index: 121;
+        }
+        .menu-btn span {
+            display: block;
+            width: 24px;
+            height: 3px;
+            background: var(--topbar-text);
+            margin: 3px 0;
+            border-radius: 2px;
+            transition: transform 0.25s, opacity 0.25s;
+        }
+        .menu-btn.open span:nth-child(1) { transform: translateY(9px) rotate(45deg); }
+        .menu-btn.open span:nth-child(2) { opacity: 0; }
+        .menu-btn.open span:nth-child(3) { transform: translateY(-9px) rotate(-45deg); }
+
+        .menu-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay);
+            z-index: 109;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s, visibility 0.25s;
+        }
+        .menu-overlay.open { opacity: 1; visibility: visible; }
+        .menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: min(290px, 82vw);
+            padding: 5.5rem 1rem 1.5rem;
+            background: var(--menu-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            z-index: 110;
+            transform: translateX(-105%);
+            transition: transform 0.25s ease;
+            box-shadow: var(--menu-shadow);
+            overflow-y: auto;
+        }
+        .menu.open { transform: translateX(0); }
+        .menu a {
+            color: var(--menu-text);
+            text-decoration: none;
+            padding: 0.9rem 0.8rem;
+            font-weight: 600;
+            font-size: 0.98rem;
+            border-left: 4px solid transparent;
+            border-radius: 6px;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .menu a:hover, .menu a.active {
+            background: var(--menu-hover);
+            border-left-color: var(--accent);
+        }
+
+        /* Ilun-modua aldatzeko botoia (menuaren behealdean, orrien izenen azpian) */
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            margin-top: 0.9rem;
+            padding: 0.85rem 0.8rem;
+            background: transparent;
+            color: var(--menu-text);
+            border: 2px solid var(--menu-btn-border);
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 600;
+            font-size: 0.98rem;
+            text-align: left;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .theme-toggle:hover { background: var(--menu-hover); border-color: var(--accent); }
+        .theme-toggle .theme-icon { font-size: 1.2rem; line-height: 1; }
+        @media (max-width: 600px) {
+            main { padding: 1.3rem 1rem; }
+        }
+
+        /* ---------- Edukia ---------- */
+        main { max-width: 1000px; margin: 0 auto; padding: 2rem 1.2rem; min-height: 60vh; }
+
+        .page-view { display: none; }
+        .page-view.active-page { display: block; animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+        h1 { color: var(--primary-dark); font-size: 2rem; margin: 0 0 0.3rem; }
+        h1::after { content: ""; display: block; width: 60px; height: 4px; background: var(--accent); border-radius: 2px; margin-top: 0.5rem; }
+        h2 { color: var(--primary); font-size: 1.35rem; margin: 2rem 0 0.8rem; }
+        h3 { color: var(--primary-dark); margin: 0 0 0.4rem; }
+        p { margin: 0.7rem 0; }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.3rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        /* Hasiera */
+        .hero {
+            background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
+            color: var(--hero-text);
+            border-radius: var(--radius);
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow);
+        }
+        .hero h1 { color: var(--hero-text); font-size: 2.3rem; }
+        .hero p { font-size: 1.1rem; max-width: 650px; color: var(--hero-p); }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1.5rem 0; }
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.2rem;
+            text-align: center;
+        }
+        .stat strong { display: block; font-size: 2.2rem; color: var(--primary); line-height: 1.1; }
+        .stat span { color: var(--muted); font-size: 0.95rem; }
+        @media (max-width: 600px) { .stats { grid-template-columns: 1fr; } }
+
+        .notice {
+            background: var(--primary-light);
+            border-left: 5px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin: 1.2rem 0;
+        }
+
+        /* Araudia */
+        .rule-list { list-style: none; padding: 0; margin: 0; }
+        .rule-list li { padding: 0.8rem 0 0.8rem 1.6rem; border-bottom: 1px solid var(--border); position: relative; }
+        .rule-list li:last-child { border-bottom: none; }
+        .rule-list li::before { content: ""; position: absolute; left: 0; top: 1.4rem; width: 9px; height: 9px; background: var(--accent); border-radius: 50%; }
+        .rule-list strong { color: var(--primary-dark); }
+
+        /* Deialdiak */
+        .file-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--solid);
+            color: var(--on-solid);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            transition: background 0.2s, transform 0.2s;
+        }
+        .file-link:hover { background: var(--solid-dark); transform: translateY(-1px); }
+
+        .schedule-image {
+            display: block;
+            width: 100%;
+            height: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-top: 1rem;
+            filter: var(--media-filter);
+        }
+        .form-fallback {
+            margin-top: 0.8rem;
+            padding: 0.8rem 1rem;
+            background: var(--primary-light);
+            border-radius: 8px;
+        }
+        .form-fallback a { font-weight: 700; }
+        .form-frame {
+            display: block;
+            width: 100%;
+            height: 1500px;
+            min-height: 1500px;
+            border: 0;
+            border-radius: 8px;
+            background: #ffffff;
+            filter: var(--media-filter);
+        }
+        @media (max-width: 600px) {
+            .form-frame {
+                height: 1750px;
+                min-height: 1750px;
+            }
+        }
+
+        /* Memoriak */
+        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.2rem; margin-top: 1.2rem; }
+        @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+        .project { margin: 0; display: flex; flex-direction: column; border-top: 4px solid var(--primary); }
+        .project .date { color: var(--accent); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .project .title { font-style: italic; color: var(--muted); font-size: 0.95rem; }
+        .project .meta { font-size: 0.92rem; margin: 0.4rem 0; }
+        .project .meta strong { color: var(--primary-dark); }
+        .tag {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.2rem 0.7rem;
+            border-radius: 20px;
+            margin-top: auto;
+            align-self: flex-start;
+        }
+        .project .goal { font-size: 0.95rem; }
+
+        /* Autoebaluazioa */
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: var(--btn-text);
+            text-decoration: none;
+            font-weight: 700;
+            padding: 0.9rem 1.6rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            transition: filter 0.2s, transform 0.2s;
+        }
+        .btn:hover { filter: brightness(0.93); transform: translateY(-1px); }
+
+        /* About us */
+        .team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin: 1rem 0; }
+        @media (max-width: 700px) { .team { grid-template-columns: 1fr; } }
+        .member { text-align: center; margin: 0; }
+        .avatar {
+            width: 64px; height: 64px;
+            margin: 0 auto 0.6rem;
+            border-radius: 50%;
+            background: var(--solid);
+            color: var(--on-solid);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; font-weight: 700;
+            border: 3px solid var(--accent);
+        }
+        .member strong { color: var(--primary-dark); }
+
+        /* Oina */
+        footer { background: var(--footer-bg); color: var(--footer-text); text-align: center; padding: 2rem 1rem; margin-top: 2rem; font-size: 0.92rem; }
+        footer p { margin: 0.3rem 0; }
+        footer .first { color: var(--footer-strong); font-weight: 600; }
+        footer .social { margin-top: 0.8rem; display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+        footer .social span { border: 1px solid var(--footer-border); border-radius: 20px; padding: 0.15rem 0.8rem; font-size: 0.85rem; }
+
+ /* ---------- TAULAK (Deialdiak) ---------- */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 0.6rem;
+}
+
+.table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    text-align: center;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.table th,
+.table td {
+    border: 1px solid var(--border);
+    padding: 0.7rem 0.85rem;
+    vertical-align: middle;
+}
+
+.table thead th {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 700;
+}
+
+.table .text-start {
+    text-align: left;
+}
+
+.table th:first-child,
+.table td:first-child {
+    width: 32%;
+    min-width: 230px;
+}
+
+.fw-bold {
+    font-weight: 700;
+}
+
+.mb-4 {
+    margin-bottom: 1.8rem;
+}
+    </style>
+</head>
+<body>
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <button class="menu-btn" id="menuBtn" aria-label="Menua ireki edo itxi" aria-expanded="false" aria-controls="menu" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </button>
+            <a class="brand" href="#" onclick="navigatePage(event, 'hasiera')">Gr<span>AL</span></a>
+        </div>
+    </header>
+    <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+    <nav class="menu" id="menu" aria-label="Nabigazio nagusia">
+        <a href="#" class="active" data-page="hasiera" onclick="navigatePage(event, 'hasiera')">Hasiera</a>
+        <a href="#" data-page="araudia" onclick="navigatePage(event, 'araudia')">Araudia</a>
+        <a href="#" data-page="deialdiak" onclick="navigatePage(event, 'deialdiak')">Deialdiak</a>
+        <a href="#" data-page="memoriak" onclick="navigatePage(event, 'memoriak')">Memoriak</a>
+        <a href="#" data-page="autoebaluazioa" onclick="navigatePage(event, 'autoebaluazioa')">Autoebaluazioa</a>
+        <a href="#" data-page="aboutus" onclick="navigatePage(event, 'aboutus')">About us</a>
+
+        <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false" onclick="toggleTheme()">
+            <span class="theme-icon" id="themeIcon" aria-hidden="true">🌙</span>
+            <span id="themeLabel">Ilun-modua</span>
+        </button>
+    </nav>
+
+    <main>
+
+        <!-- HASIERA -->
+        <div id="page-hasiera" class="page-view active-page">
+            <section class="hero">
+                <h1>Gradu amaierako lana:</h1>
+                <p>Gradu amaierako lana Informatika Ingeniaritzako gradua lortzeko beharrezkoa da. Laugarren mailan egiten da eta graduan zehar eskuratutako ezagutzak eta trebetasunak islatzen ditu.</p>
+            </section>
+
+            <div class="stats">
+                <div class="stat"><strong>12</strong><span>kreditu</span></div>
+                <div class="stat"><strong>168</strong><span>kreditu gainditurik hasteko</span></div>
+                <div class="stat"><strong>4.</strong><span>maila</span></div>
+            </div>
+
+            <div class="notice">Webgune honek GrAL lanari buruzko informazioa eta baliabideak eskaintzen ditu, Informatika Ingeniaritzako ikasleentzat eta irakasleentzat.</div>
+        </div>
+
+        <!-- ARAUDIA -->
+        <div id="page-araudia" class="page-view">
+            <h1>Araudia</h1>
+
+            <h2>Araudi orokorra</h2>
+            <div class="card">
+                <ul class="rule-list">
+                    <li><strong>Baldintzak:</strong> Ikasle bakoitzak GrAL lana bakarka eta autonomiaz egiten du, irakasle baten laguntzarekin. Lanean matrikulatzeko, 168 kreditu gainditurik izan behar dira: 60 oinarrizkoak, 66 derrigorrezkoak eta 42 aukerakoak.</li>
+                    <li><strong>Matrikula eta deialdiak:</strong> Matrikula ohiko matrikula-epean egiten da, eta ikasturte bakoitzean bi deialdi ofizial egiteko eskubidea ematen du. Baldintzak betetzen dituzten ikasleek gradu amaierako lanerako deialdi extraordinarioa ere eskatu dezakete.</li>
+                    <li><strong>Zuzendaritza:</strong> Zuzendaria ikasleari esleitutako irakasle bat da. Lanak kanpoko erakundeetan ere egin daitezke, lankidetza-hitzarmenen bidez.</li>
+                    <li><strong>Etika:</strong> Lanak gizakiak, datu pertsonalak edo animaliak baditu tartean, Etika Batzordearen jarraibideak bete behar dira.</li>
+                    <li><strong>GJHak:</strong> Lan guztiek gutxienez 200 hitzeko atal bat izan behar dute, Garapen Jasangarrirako Helburuekin eta balio demokratikoekin duen lotura azaltzeko.</li>
+                    <li><strong>Defentsa eta kalifikazioa:</strong> Lana paperean edo formatu digitalean aurkezten da. Defentsa publikoa eta aurrez aurrekoa da, hiru irakasleko epaimahai baten aurrean. Kalifikazioa 0tik 10era bitartekoa da.</li>
+                </ul>
+            </div>
+
+            <h2>Informatika Ingeniaritzako gradua: araudia</h2>
+            <div class="card">
+                <ul class="rule-list">
+                    <li>GrAL lanak 12 kreditu ditu. Defendatzeko, gehienez 3 aukerako irakasgai (18 kreditu) izan daitezke gainditu gabe.</li>
+                    <li>Lanek hiru espezialitateetako batean sartu behar dute: Software Ingeniaritza, Konputazioa edo Konputagailuen Ingeniaritza.</li>
+                    <li>Memoria formatu digitalean aurkezten da, ADDI plataformaren bidez. Fakultateko aretorako poster bertikal bat egitea gomendatzen da.</li>
+                    <li>Defentsa publikoa da. Ikasleak 20 eta 30 minutu artean ditu lana aurkeztu eta frogatzeko.</li>
+                    <li>Lana euskaraz, gaztelaniaz edo ingelesez idatz daiteke. Memoriak eta defentsak hizkuntza bera erabili behar dute.</li>
+                    <li>Epaimahaiak hiru kide ditu: lehendakaria, kidea eta idazkaria (lanaren zuzendaria).</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- DEIALDIAK -->
+        <div id="page-deialdiak" class="page-view">
+            <h1>Deialdiak</h1>
+            <div class="card">
+                <p>Defentsa eta kalifikazioen prozedura-egutegia:</p>
+                <!-- 1. TAULA: IKASLEA -->
+<div class="table-responsive mb-2">
+    <table class="table table-bordered align-middle text-center mb-0">
+        <thead class="table-secondary">
+            <tr>
+                <th scope="col" class="text-start">IKASLEA</th>
+                <th scope="col">LEHENENGO DEIALDIA</th>
+                <th scope="col">BIGARREN DEIALDIA</th>
+                <th scope="col">HIRUGARREN DEIALDIA</th>
+                <th scope="col">LAUGARREN DEIALDIA</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-start">
+                    Ikasleak GrALa <a href="https://gestion.ehu.es/gaur" target="_blank" rel="noopener">GAUR</a>en matrikulatu (matrikula atalean) eta defentsa eskaera egin (GrAL atalean)
+                </td>
+                <td>2026ko urriaren 19a arte</td>
+                <td>2027ko otsailaren 1a arte</td>
+                <td>2027ko ekainaren 7a arte</td>
+                <td>2027ko irailaren 1a arte</td>
+            </tr>
+            <tr>
+                <td class="text-start">
+                    Lana <a href="https://addi.ehu.es/" target="_blank" rel="noopener">ADDI</a> plataforma digitalera igo<br>
+                    Posterra <a href="mailto:dif.gral@ehu.eus">dif.gral@ehu.eus</a> helbidera bidali
+                </td>
+                <td>2026ko urriaren 23a arte</td>
+                <td>2027ko otsailaren 5a arte</td>
+                <td>2027ko ekainaren 11a arte</td>
+                <td>2027ko irailaren 6a arte</td>
+            </tr>
+            <tr>
+                <td class="text-start">Lanen defentsak</td>
+                <td>2026ko azaroaren 9tik 13era</td>
+                <td>2027ko otsailaren 22tik 26ra</td>
+                <td>2027ko ekainaren 28tik uztailaren 14ra</td>
+                <td>2027ko irailaren 20tik 29ra</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="fw-bold mb-4">Ikasleak ikasturte bakoitzeko bi deialdi bakarrik erabili ahal izango ditu</p>
+
+<!-- 2. TAULA: ZUZENDARIA -->
+<div class="table-responsive mb-4">
+    <table class="table table-bordered align-middle text-center mb-0">
+        <thead class="table-secondary">
+            <tr>
+                <th scope="col" class="text-start">ZUZENDARIA</th>
+                <th scope="col">LEHENENGO DEIALDIA</th>
+                <th scope="col">BIGARREN DEIALDIA</th>
+                <th scope="col">HIRUGARREN DEIALDIA</th>
+                <th scope="col">LAUGARREN DEIALDIA</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-start">
+                    Defentsa-oniritzi txostena bete epaimahaiko xehetasunekin eta GAURera igo
+                </td>
+                <td>2026ko urriaren 20a arte</td>
+                <td>2027ko otsailaren 2a arte</td>
+                <td>2027ko ekainaren 8a arte</td>
+                <td>2027ko irailaren 2a arte</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- 3. TAULA: EPAIMAHAIA -->
+<div class="table-responsive mb-4">
+    <table class="table table-bordered align-middle text-center mb-0">
+        <thead class="table-secondary">
+            <tr>
+                <th scope="col" class="text-start">EPAIMAHAIA</th>
+                <th scope="col">LEHENENGO DEIALDIA</th>
+                <th scope="col">BIGARREN DEIALDIA</th>
+                <th scope="col">HIRUGARREN DEIALDIA</th>
+                <th scope="col">LAUGARREN DEIALDIA</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="text-start">
+                    Epaimahaiko idazkariak kalifikazioak jakitera eman eta akta <a href="mailto:dif.gral@ehu.eus">dif.gral@ehu.eus</a> helbidera bidaliko du.
+                </td>
+                <td>2026ko azaroak 17</td>
+                <td>2027ko martxoak 2</td>
+                <td>2027ko uztailak 15</td>
+                <td>2027ko irailaren 30</td>
+            </tr>
+            <tr>
+                <td colspan="5" class="text-start">Kalifikazioen aurkako erreklamazioak: hiru laneguneko epea</td>
+            </tr>
+            <tr>
+                <td class="text-start">Behin betiko kalifikazioak jakitera eman</td>
+                <td>2026ko azaroak 20</td>
+                <td>2027ko martxoak 5</td>
+                <td>2027ko uztailak 23</td>
+                <td>2027ko urriak 4</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+            </div>
+        </div>
+
+        <!-- MEMORIAK -->
+        <div id="page-memoriak" class="page-view">
+            <h1>Memoriak</h1>
+
+            <div class="grid">
+                <article class="card project">
+                    <span class="date">2020/2021</span>
+                    <h3>GidabotApp</h3>
+                    <p class="title">GidaBot nabigazio-sistema erabiliz barruko ingurunetan erabiltzaileak gidatzen dituen aplikazio baten garapena eta integrazioa.</p>
+                    <p class="meta"><strong>Egilea:</strong> Iosu Sánchez Errazkin<br><strong>Zuzendariak:</strong> Ekaitz Jauregi eta Igor Rodriguez</p>
+                    <p class="goal">Donostiako fakultate-eraikineko erabiltzaileek gidari-robota beren kokalekura dei dezaketen Android aplikazioa sortzea, eta robotak nahi duten gelara gidatzea.</p>
+                    <span class="tag">Software Ingeniaritza</span>
+                </article>
+
+                <article class="card project">
+                    <span class="date">2021, iraila</span>
+                    <h3>OSALAGUN</h3>
+                    <p class="title">Ezagutza medikoa kudeatu eta kontsultatzeko web-zerbitzuetan oinarritutako sistema.</p>
+                    <p class="meta"><strong>Egilea:</strong> Mikel Echeverria Semperena<br><strong>Zuzendaria:</strong> Juan Manuel Pikatza Atxa</p>
+                    <p class="goal">Osasun-gomendioak eta informazio medikoa edonondik eskuratzeko web sistema baten azpiegitura diseinatzea eta prototipo bat eraikitzea.</p>
+                    <span class="tag">Software Ingeniaritza</span>
+                </article>
+
+                <article class="card project">
+                    <span class="date">2022-2023</span>
+                    <h3>Diabetesaren kudeaketarako aplikazioaren hobekuntza</h3>
+                    <p class="title">Diabetesa kudeatzeko kode irekiko aplikazio bati intsulina-dosia indartze-ikaskuntzaren bidez automatikoki kalkulatzen duen funtzionalitate berri bat gehitzea.</p>
+                    <p class="meta"><strong>Egilea:</strong> Unai Hurtado Pelaez<br><strong>Zuzendariak:</strong> Iñigo Mendialdua eta Iñigo Perona</p>
+                    <p class="goal">xDrip aplikazioari adimen artifiziala gehitzea, gaixo bakoitzak behar duen intsulina-kopurua odoleko azukre-mailaren arabera automatikoki kalkulatzeko.</p>
+                    <span class="tag">Software Ingeniaritza</span>
+                </article>
+
+                <article class="card project">
+                    <span class="date">2023ko ekainaren 18a</span>
+                    <h3>Earler</h3>
+                    <p class="title">Web irisgarritasuna probatzeko nabigatzaile-luzapena.</p>
+                    <p class="meta"><strong>Egilea:</strong> Julen Larrañaga Aguirrezabala<br><strong>Zuzendaria:</strong> Juan Miguel López Gil</p>
+                    <p class="goal">Webguneak guztiontzat irisgarriak diren ebaluatzen laguntzen duen Google Chrome tresna sortzea. Lehendik dauden aukera onenak batzen ditu eta funtzionalitate berriak eskaintzen ditu.</p>
+                    <span class="tag">Software Ingeniaritza</span>
+                </article>
+            </div>
+        </div>
+
+        <!-- AUTOEBALUAZIOA -->
+        <div id="page-autoebaluazioa" class="page-view">
+            <h1>Autoebaluazioa</h1>
+            <div class="card">
+                <p>Bete beheko formularioa GrALaren autoebaluazioa egiteko.</p>
+                <iframe
+                    class="form-frame"
+                    src="https://docs.google.com/forms/d/e/1FAIpQLSfD-rO5KtrNG_3xwBHYJPkenfTNh27K8pDIknXHiyurb8gtEg/viewform?embedded=true"
+                    width="100%"
+                    height="1500"
+                    frameborder="0"
+                    marginheight="0"
+                    marginwidth="0"
+                    title="GrAL autoebaluazio formularioa">
+                    Kargatu ezin bada, <a href="https://docs.google.com/forms/d/e/1FAIpQLSfD-rO5KtrNG_3xwBHYJPkenfTNh27K8pDIknXHiyurb8gtEg/viewform" target="_blank" rel="noopener">ireki formularioa Google Forms-en</a>.
+                </iframe>
+                <p class="form-fallback">Formularioa ez bada agertzen, <a href="https://docs.google.com/forms/d/e/1FAIpQLSfD-rO5KtrNG_3xwBHYJPkenfTNh27K8pDIknXHiyurb8gtEg/viewform" target="_blank" rel="noopener">egin klik hemen Google Forms-en irekitzeko</a>.</p>
+            </div>
+        </div>
+
+        <!-- ABOUT US -->
+        <div id="page-aboutus" class="page-view">
+            <h1>About us</h1>
+
+            <h2>Taldea</h2>
+            <div class="team">
+                <div class="card member"><div class="avatar">EA</div><strong>Enara Anitua Goitiandia</strong></div>
+                <div class="card member"><div class="avatar">HS</div><strong>Hodei Salegi Aranguena</strong></div>
+                <div class="card member"><div class="avatar">JE</div><strong>Jon Elortegi Mendizabal</strong></div>
+            </div>
+
+            <h2>Webgunearen helburua</h2>
+            <div class="card">
+                <p>Gradu amaierako lana Informatika Ingeniaritzako gradua lortzeko beharrezkoa da. Laugarren mailan egiten da eta 12 kreditu balio ditu. Hasteko, 168 kreditu izan behar dira gainditurik. Lanak graduan zehar eskuratutako ezagutzak eta trebetasunak islatzen ditu.</p>
+                <p>Webgune honek GrAL lanari buruzko informazioa eta baliabideak eskaintzen ditu, ikasleentzat eta irakasleentzat.</p>
+                <p>Webgunea Pertsonen eta Konputagailuen arteko Elkarrekintza irakasgaiko proiektua da, eta bere helburuetako bat irakasgai horren edukiak lantzea da.</p>
+            </div>
+
+            <div class="notice"><strong>Oharra:</strong> Informazioa EHUren iturri ofizialetatik dator. Webgune honek ez du EHUren informazio-iturri ofizialak ordezkatu nahi, ezta haiekin bikoiztu ere.</div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p class="first">Ingeniaritza informatikoko gradua, 3. Urtea - PKE, &copy; 2026</p>
+        <p>Hodei Salegi Aranguena · Enara Anitua Goitiandia · Jon Elortegi Mendizabal</p>
+        <div class="social">
+            <span>Instagram</span><span>TikTok</span><span>X</span><span>Facebook</span><span>LinkedIn</span><span>YouTube</span>
+        </div>
+    </footer>
+
+    <script>
+        function toggleMenu() {
+            var menu = document.getElementById('menu');
+            var btn = document.getElementById('menuBtn');
+            var overlay = document.getElementById('menuOverlay');
+            var open = !menu.classList.contains('open');
+            menu.classList.toggle('open', open);
+            overlay.classList.toggle('open', open);
+            btn.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        }
+
+        function closeMenu() {
+            document.getElementById('menu').classList.remove('open');
+            document.getElementById('menuOverlay').classList.remove('open');
+            var btn = document.getElementById('menuBtn');
+            btn.classList.remove('open');
+            btn.setAttribute('aria-expanded', 'false');
+        }
+
+        /* ---------- Ilun-modua ---------- */
+        function getTheme() {
+            return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        }
+
+        function applyTheme(theme) {
+            var dark = theme === 'dark';
+            document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+
+            var btn = document.getElementById('themeToggle');
+            btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+            document.getElementById('themeIcon').textContent = dark ? '\u2600\uFE0F' : '\uD83C\uDF19';
+            document.getElementById('themeLabel').textContent = dark ? 'Modu argia' : 'Ilun-modua';
+
+            /* Nabigatzailearen barraren kolorea ere aldatu (mugikorrean) */
+            var meta = document.getElementById('themeColorMeta');
+            if (meta) meta.setAttribute('content', dark ? '#111a26' : '#1b4f8a');
+        }
+
+        function toggleTheme() {
+            var root = document.documentElement;
+            var next = getTheme() === 'dark' ? 'light' : 'dark';
+
+            root.classList.add('theme-transition');
+            applyTheme(next);
+            setTimeout(function () { root.classList.remove('theme-transition'); }, 350);
+
+            try { localStorage.setItem('gral-theme', next); } catch (e) {}
+        }
+
+        /* Orria kargatzean: botoiaren egoera gordetako gaiarekin sinkronizatu */
+        applyTheme(getTheme());
+
+        function navigatePage(event, pageId) {
+            if (event) event.preventDefault();
+
+            document.querySelectorAll('.menu a').forEach(function (link) {
+                link.classList.toggle('active', link.getAttribute('data-page') === pageId);
+            });
+
+            document.querySelectorAll('.page-view').forEach(function (page) {
+                page.classList.remove('active-page');
+            });
+            var target = document.getElementById('page-' + pageId);
+            if (target) target.classList.add('active-page');
+
+            closeMenu();
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
